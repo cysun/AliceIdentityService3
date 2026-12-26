@@ -62,8 +62,9 @@ public sealed class AccountEmailSender(IOptions<EmailSettings> settings, IMailPu
             }.ToMessageBody();
             using var stream = new MemoryStream();
             await message.WriteToAsync(stream, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             // AliceMailService consumes MessagePack List<byte[]> containing serialized MIME messages.
-            var body = MessagePackSerializer.Serialize(new List<byte[]> { stream.ToArray() }, cancellationToken: cancellationToken);
+            var body = MessagePackSerializer.Serialize(new List<byte[]> { stream.ToArray() });
             stage = "broker";
             var queue = await publisher.PublishAsync(body, cancellationToken);
             logger.LogInformation("{MailKind} email published to {QueueName} for account {UserId} (message {MailMessageId})",

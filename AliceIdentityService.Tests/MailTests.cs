@@ -260,7 +260,7 @@ public sealed class MailTests
             Assert.NotNull(delivery);
             Assert.True(delivery.BasicProperties.Persistent);
             Assert.Equal("application/x-msgpack", delivery.BasicProperties.ContentType);
-            var messages = MessagePackSerializer.Deserialize<List<byte[]>>(delivery.Body);
+            var messages = MessagePackSerializer.Deserialize<List<byte[]>>(delivery.Body.Span);
             using var message = await MimeMessage.LoadAsync(new MemoryStream(Assert.Single(messages)));
             Assert.Contains("/Account/ConfirmEmail?code=test", message.TextBody);
             Assert.Equal("user@example.test", message.To.Mailboxes.Single().Address);
@@ -269,7 +269,7 @@ public sealed class MailTests
             Assert.NotNull(resetDelivery);
             Assert.True(resetDelivery.BasicProperties.Persistent);
             using var resetMessage = await MimeMessage.LoadAsync(new MemoryStream(Assert.Single(
-                MessagePackSerializer.Deserialize<List<byte[]>>(resetDelivery.Body))));
+                MessagePackSerializer.Deserialize<List<byte[]>>(resetDelivery.Body.Span))));
             Assert.Equal(Subject("ResetPassword"), resetMessage.Subject);
             Assert.Contains("/Account/ResetPassword?code=test", resetMessage.TextBody);
             Assert.Null(await channel.BasicGetAsync(queue, autoAck: true));
