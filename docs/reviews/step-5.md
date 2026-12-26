@@ -21,7 +21,7 @@ Copy the **Email** and **RabbitMQ** sections from `AliceIdentityService/appsetti
 
 | Setting | Meaning |
 | --- | --- |
-| `Email:AppUrl` | Public HTTPS origin, such as `https://localhost:7443/`; no path/query/user information. Use the same externally reachable origin as the OIDC issuer for local review. |
+| `Email:AppUrl` | Public HTTPS origin, such as `https://localhost:5001/`; no path/query/user information. Use the same externally reachable origin as the OIDC issuer for local review. |
 | `Email:SenderName`, `Email:SenderEmail` | From identity accepted by your SMTP provider. Replace the sample address before real mailbox testing. |
 | `RabbitMQ:HostName`, `Port`, `VirtualHost` | Broker connection; defaults localhost, 5672, `/`. |
 | `RabbitMQ:UserName`, `Password`, `QueueName` | Credentials and destination queue. The consumer must be configured for the same broker/queue. Defaults match AIS2's local setup. |
@@ -42,9 +42,9 @@ If your existing private AIS3 configuration has no Email section, login/OIDC sti
    dotnet run --project AliceIdentityService
    ```
 
-   The existing `npm run dev --prefix AliceIdentityService.Admin` workflow also works. Run only one backend workflow on port 7443. Trust the local HTTPS certificate if needed using `dotnet dev-certs https --trust`.
+   The existing `npm run dev --prefix AliceIdentityService.Admin` workflow also works. Run only one backend workflow on port 5001. Trust the local HTTPS certificate if needed using `dotnet dev-certs https --trust`.
 
-3. In a private browser window, open `https://localhost:7443/Account/Register`. Enter a name and a test email address you control. Select **Send confirmation email** and check that the page asks you to check your email.
+3. In a private browser window, open `https://localhost:5001/Account/Register`. Enter a name and a test email address you control. Select **Send confirmation email** and check that the page asks you to check your email.
 4. Open the emailed link, which expires after 24 hours. Try mismatched passwords or a weak password. The form should display a validation message and clear the password fields. Choose a valid password and select **Set password and confirm email**. Expect **Email confirmed**, then **Continue to sign in**. Sign in with the password you chose.
 5. Reopen the used link and check that the service rejects it. Register again with the same email and different profile values. Verify that the confirmed account still signs in with the password chosen through the email link and retains its original profile.
 6. For another unconfirmed test account, use **Resend confirmation email** from login or the check-email page. Wait at least one minute between requests. Requests for unknown or already-confirmed addresses show the generic result without sending mail. Automated tests cover the hourly/IP caps without repeatedly contacting a mailbox.

@@ -11,7 +11,7 @@ export default defineConfig(({ command, mode }) => ({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
     host: 'localhost',
-    port: 7443,
+    port: 5001,
     strictPort: true,
     https:
       command === 'serve' && mode !== 'test'
@@ -22,7 +22,7 @@ export default defineConfig(({ command, mode }) => ({
         : undefined,
     proxy: {
       [backendRoutes]: {
-        target: 'http://127.0.0.1:5442',
+        target: 'http://127.0.0.1:5000',
         xfwd: true,
       },
     },

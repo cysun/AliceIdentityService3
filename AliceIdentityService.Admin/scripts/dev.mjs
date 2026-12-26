@@ -72,7 +72,8 @@ process.on('SIGINT', () => stop(0));
 process.on('SIGTERM', () => stop(0));
 start('dotnet', ['watch', '--project', 'AliceIdentityService', '--no-launch-profile'], {
   ASPNETCORE_ENVIRONMENT: 'Development',
-  ASPNETCORE_URLS: 'http://127.0.0.1:5442',
+  // Bind both loopback addresses so browsers that prefer IPv6 reach AIS too.
+  ASPNETCORE_URLS: 'http://localhost:5000',
   DOTNET_WATCH_SUPPRESS_LAUNCH_BROWSER: 'true',
 });
 // Show the public URL only after the backend can answer proxied requests.
@@ -80,7 +81,7 @@ const deadline = Date.now() + 60_000;
 let ready = false;
 while (!stopping && Date.now() < deadline) {
   try {
-    const response = await fetch('http://127.0.0.1:5442/health', {
+    const response = await fetch('http://127.0.0.1:5000/health', {
       signal: AbortSignal.timeout(1000),
     });
     ready = response.ok;

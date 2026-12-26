@@ -31,7 +31,7 @@ npm run build --prefix AliceIdentityService.Admin
 dotnet run --project AliceIdentityService
 ```
 
-Open https://localhost:7443/admin/. Alternatively use `npm run dev --prefix AliceIdentityService.Admin` after stopping any process using the same port. Keep private configuration pointed at your test database; never run CreateSchema.sql over an existing database.
+Open https://localhost:5001/admin/. Alternatively use `npm run dev --prefix AliceIdentityService.Admin` after stopping any process using the same port. Keep private configuration pointed at your test database; never run CreateSchema.sql over an existing database.
 
 1. Open an ordinary user's **Claims** tab. **Add claim** identifies the user and explains session/grant invalidation. Cancel first: nothing changes. Add `department = Computing`, then `department = Mathematics`. Both rows should persist. Repeating the exact pair must report validation without closing the dialog. Markup-looking values must display as text. Empty values are allowed. Try blank/whitespace types, `sub`, `email`, `oi_scopes`, and `AspNet.Identity.SecurityStamp`: reject them.
 2. Sign the ordinary user in with another browser before another claim change. Its AIS session and existing authorization codes/refresh tokens must stop working after the change. Sign in again and check the stored claims. Own-claim changes must clear the SPA and show **Please sign in again**. On your own account, the last admin claim's Remove button is disabled and the API rejects removal too. To replace a claim, remove the old row and add the new pair; each write is a separate confirmed change.
@@ -91,4 +91,4 @@ Coverage includes every new write's authorization/CSRF boundary, claim validatio
 
 Browser review used fictional data in a fresh temporary database: standard/custom scope presentation, successful scope creation/editing, deletion's disabled confirmation state and cancellation, claim assignment, own-session invalidation and persistence after a fresh sign-in. Deletion execution and concurrent cases were covered by automated HTTP/UI tests. Narrow viewport and broader keyboard checks remain in the manual checklist. Local screenshots are saved under ignored `artifacts/reviews/step-10-scopes.jpg` and `step-10-claims.jpg`.
 
-The verification server was stopped and port 7443 was confirmed free. Both temporary review/restore databases, the AIS2 dump and test logs were removed. No AIS2 or shared AIS3 database was modified. Step 11 had not started at that handoff; see the current Step 11 review linked above.
+The verification server was stopped and its port was confirmed free. Both temporary review/restore databases, the AIS2 dump and test logs were removed. No AIS2 or shared AIS3 database was modified. Step 11 had not started at that handoff; see the current Step 11 review linked above.

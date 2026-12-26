@@ -32,7 +32,7 @@ npm run build --prefix AliceIdentityService.Admin
 dotnet run --project AliceIdentityService
 ```
 
-The backend launch profile uses Development and HTTPS port 7443. Keep `OpenIddict:Issuer` at `https://localhost:7443/` for this test. If needed, trust the HTTPS certificate using `dotnet dev-certs https --trust`. Leave both token certificate paths empty to use OpenIddict development certificates; existing private configuration without an OpenIddict section also uses these defaults. Alternatively, run `npm run dev --prefix AliceIdentityService.Admin` for Vite/backend reload support. Run only one workflow on port 7443 at a time.
+The backend launch profile uses Development with HTTPS on port 5001 and HTTP on port 5000. Keep `OpenIddict:Issuer` at `https://localhost:5001/` for this test. If needed, trust the HTTPS certificate using `dotnet dev-certs https --trust`. Leave both token certificate paths empty to have AIS3 [generate and reuse development certificates](../../README.md#oidc) in `.dev/certificates/` by default. Alternatively, run `npm run dev --prefix AliceIdentityService.Admin` for Vite/backend reload support. Run only one workflow on port 5001 at a time.
 
 In a second terminal from the repository root:
 
@@ -44,9 +44,9 @@ dotnet run --project tools/OidcReviewClient
 2. Try a wrong password, then the correct one. The error retains the client name and context and clears the password. On success, the review client displays the actual user and claims after validating the ID token. No raw tokens are displayed.
 3. Choose **Renew tokens**. Expect a success message and a new access-token expiry. The client validates the new ID token and saves the rotated refresh token for the next renewal.
 4. Choose **Sign out through AIS3**. Expect an AIS3 confirmation page; confirm sign-out to return to the review client's anonymous home. Repeating sign-in should require credentials again.
-5. While signed out, visit `https://localhost:7443/Account/Login` directly. Expect the full direct-login layout. Sign in as an administrator and visit `/admin`; it serves the built React SPA with sample data. Sign-out and authorization checks from [Step 3](step-3.md) still apply.
+5. While signed out, visit `https://localhost:5001/Account/Login` directly. Expect the full direct-login layout. Sign in as an administrator and visit `/admin`; it serves the built React SPA with sample data. Sign-out and authorization checks from [Step 3](step-3.md) still apply.
 6. Start another client login and follow **Create account** or **Forgot password?**. These remain non-submitting previews with the client context retained; returning to sign-in uses the same validated continuation. An expired continuation displays a restart message.
-7. Inspect `https://localhost:7443/.well-known/openid-configuration`. Confirm the HTTPS issuer and all four endpoints. Invalid client/redirect/PKCE, expired context, token replay/revocation, and account-state cases are covered automatically below, without editing your test accounts by hand.
+7. Inspect `https://localhost:5001/.well-known/openid-configuration`. Confirm the HTTPS issuer and all four endpoints. Invalid client/redirect/PKCE, expired context, token replay/revocation, and account-state cases are covered automatically below, without editing your test accounts by hand.
 8. Stop both servers with Ctrl+C (or stop the backend in Rider). The `ais3-review` registration remains in the chosen test database for subsequent reviews. The command refuses to overwrite a client with different settings.
 
 ## Automated checks

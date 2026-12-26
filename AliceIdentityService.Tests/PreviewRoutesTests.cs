@@ -123,7 +123,7 @@ public sealed class PreviewRoutesTests(PreviewFactory factory) : IClassFixture<P
         using var http = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         var response = await http.GetAsync("/Account/Login");
         Assert.Equal(HttpStatusCode.TemporaryRedirect, response.StatusCode);
-        Assert.Equal("https://localhost:7443/Account/Login", response.Headers.Location!.OriginalString);
+        Assert.Equal("https://localhost:5001/Account/Login", response.Headers.Location!.OriginalString);
         Assert.Equal(HttpStatusCode.OK, (await http.GetAsync("/health")).StatusCode);
     }
 

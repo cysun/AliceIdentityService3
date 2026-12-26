@@ -14,7 +14,7 @@ export function adminAccess(): Plugin {
         if (new RegExp(backendRoutes).test(url)) return next();
         response.setHeader('Cache-Control', 'no-store');
         try {
-          const access = await fetch('http://127.0.0.1:5442/api/system/info', {
+          const access = await fetch('http://127.0.0.1:5000/api/system/info', {
             headers: {
               cookie: request.headers.cookie ?? '',
               'X-Forwarded-Proto': 'https',

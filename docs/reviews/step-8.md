@@ -36,7 +36,7 @@ For a fresh database, first apply CreateSchema.sql, then PopulateSchema.sql, the
    npm run dev --prefix AliceIdentityService.Admin
    ```
 
-   Open https://localhost:7443/admin/users. Rider can serve this same built SPA. Check the signed-in identity, real rows/counts, absence of sample labels, and the retained visual layout.
+   Open https://localhost:5001/admin/users. Rider can serve this same built SPA. Check the signed-in identity, real rows/counts, absence of sample labels, and the retained visual layout.
 3. Search a middle fragment of a name, a screen name, an email fragment, and multiple terms in reversed order. Check mixed case, `Li` or another short name, Unicode, literal `%`/`_`/backslash, empty input, and no matches. A search for `jose` does not fold the accent in `José`. Pause while typing and continue: the field must keep focus. Change terms quickly: old results must not overwrite new results.
 4. Choose each status filter. An unconfirmed locked account belongs to both the Unconfirmed and Locked filters and displays a Locked badge. A disabled or expired lockout does not belong to Locked. Compare attention links/counts from Overview. Click a recent registration to open its live detail.
 5. With multiple pages, use Next/Previous, change page size, and toggle each sort header. Check stable ties and that filtering/sorting resets to page one. Reload a bookmarked URL and use browser Back/Forward. Click a user, then All users: the prior list query/filter/sort/page must be preserved.

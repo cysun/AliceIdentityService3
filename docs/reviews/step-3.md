@@ -36,7 +36,7 @@ Tests exercise real Identity password verification, PostgreSQL state changes, HT
 ## Manual review
 
 1. Use a test database initialized/restored as described in the README. For a fresh database, run bootstrap to create a confirmed administrator. Keep the private appsettings.json pointing to that test database.
-2. Run `npm run dev --prefix AliceIdentityService.Admin`, then open https://localhost:7443/admin/users while signed out. Expect the approved direct login layout with a return URL.
+2. Run `npm run dev --prefix AliceIdentityService.Admin`, then open https://localhost:5001/admin/users while signed out. Expect the approved direct login layout with a return URL.
 3. Submit a wrong password, then the correct password. Expect the generic error with an empty password field, then the originally requested admin page. Its data and displayed administrator remain explicitly labeled samples.
 4. Follow **Your account / sign out**. Confirm the actual account email, the administration link, and sign-out button. Sign out, then reopen an admin URL: login is required again. GET `/Account/Logout` must not sign out without submission.
 5. On disposable accounts, check unconfirmed email, active lockout, and an authenticated account without `ais_admin`. The first two cannot sign in; the ordinary account can use `/Account` but not `/admin/` or `/api/system/info`. Automated tests cover these cases without modifying your accounts.

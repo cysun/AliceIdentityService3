@@ -24,7 +24,7 @@ builder.Services.AddAuthentication(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 }).AddOpenIdConnect(options =>
 {
-    options.Authority = builder.Configuration["Authority"] ?? "https://localhost:7443/";
+    options.Authority = builder.Configuration["Authority"] ?? "https://localhost:5001/";
     options.ClientId = builder.Configuration["ClientId"] ?? "ais3-review";
     options.ClientSecret = builder.Configuration["ClientSecret"];
     options.ResponseType = "code";

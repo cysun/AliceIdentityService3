@@ -34,7 +34,7 @@ npm run build --prefix AliceIdentityService.Admin
 dotnet run --project AliceIdentityService
 ```
 
-Open https://localhost:7443/admin/clients. The existing development runner is also supported; do not run both on port 7443.
+Open https://localhost:5001/admin/clients. The existing development runner is also supported; do not run both on port 5001.
 
 1. Inspect the directory and open existing details. Search by client ID/display name, try literal `%`/`_`, an empty result, paging, Refresh and browser Back/Forward. Overview application links should open client details. Markup-looking names and URLs must display as text. Details show only whether a secret is configured.
 2. Open **Register client**, then Cancel. Reopen and register a public client `step11-public` named `Step 11 Public`, with redirect `https://localhost:9443/signin-oidc`, post-logout URL `https://localhost:9443/signout-callback-oidc`, and `profile`/`email` scopes on separate lines. Leave refresh tokens and PKCE enabled. It should open persisted details. No secret field is shown for public clients.

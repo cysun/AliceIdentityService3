@@ -4,15 +4,14 @@ using System.Security.Cryptography.X509Certificates;
 namespace AliceIdentityService.Services;
 
 // Persistent passwordless certificates, using the same filenames as AIS2.
-public sealed class DeploymentCertificates : IDisposable
+public sealed class ApplicationCertificates : IDisposable
 {
     private readonly List<X509Certificate2> loaded = [];
     public X509Certificate2 Signing { get; }
     public X509Certificate2 Encryption { get; }
 
-    public DeploymentCertificates(IConfiguration configuration)
+    public ApplicationCertificates(string folder)
     {
-        var folder = configuration["Application:CertificateFolder"];
         if (string.IsNullOrWhiteSpace(folder) || !Path.IsPathFullyQualified(folder))
             throw new InvalidOperationException("Application:CertificateFolder must be an absolute persistent directory.");
         try

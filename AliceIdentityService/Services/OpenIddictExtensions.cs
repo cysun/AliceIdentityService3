@@ -44,47 +44,54 @@ public static class OpenIddictExtensions
                 .EnableTokenEndpointPassthrough().EnableUserInfoEndpointPassthrough()
                 .EnableEndSessionEndpointPassthrough();
 
-            if (environment.IsEnvironment("Testing"))
-            {
-                options.AddEphemeralEncryptionKey().AddEphemeralSigningKey();
-            }
-            else if (environment.IsDeployed())
-            {
-                // The persistent certificates are added through DI below.
-            }
-            else if (!string.IsNullOrWhiteSpace(configuration["OpenIddict:SigningCertificatePath"]) &&
-                !string.IsNullOrWhiteSpace(configuration["OpenIddict:EncryptionCertificatePath"]))
-            {
-                options.AddSigningCertificate(X509CertificateLoader.LoadPkcs12FromFile(
-                    Path.GetFullPath(configuration["OpenIddict:SigningCertificatePath"]!, environment.ContentRootPath),
-                    configuration["OpenIddict:SigningCertificatePassword"]));
-                options.AddEncryptionCertificate(X509CertificateLoader.LoadPkcs12FromFile(
-                    Path.GetFullPath(configuration["OpenIddict:EncryptionCertificatePath"]!, environment.ContentRootPath),
-                    configuration["OpenIddict:EncryptionCertificatePassword"]));
-            }
-            else if (!string.IsNullOrWhiteSpace(configuration["OpenIddict:SigningCertificatePath"]) ||
-                !string.IsNullOrWhiteSpace(configuration["OpenIddict:EncryptionCertificatePath"]))
-                throw new InvalidOperationException("Configure both OpenIddict certificate paths, or leave both empty for development certificates.");
-            else if (environment.IsDevelopment())
-            {
-                options.AddDevelopmentEncryptionCertificate().AddDevelopmentSigningCertificate();
-            }
-            else throw new InvalidOperationException("Configure both OpenIddict signing and encryption certificates before deployment.");
+            ConfigureCredentials(options, configuration, environment);
         });
-        if (environment.IsDeployed())
-            services.AddOptions<OpenIddictServerOptions>().Configure<DeploymentCertificates>((options, certificates) =>
-            {
-                options.SigningCredentials.Add(new SigningCredentials(new X509SecurityKey(certificates.Signing), SecurityAlgorithms.RsaSha256));
-                options.EncryptionCredentials.Add(new EncryptingCredentials(new X509SecurityKey(certificates.Encryption), SecurityAlgorithms.RsaOAEP, SecurityAlgorithms.Aes256CbcHmacSha512));
-            });
         services.AddOptions<OpenIddictServerOptions>().Configure<IConfiguration>((options, settings) =>
         {
-            var issuer = new Uri(settings["OpenIddict:Issuer"] ?? "https://localhost:7443/", UriKind.Absolute);
+            var issuer = new Uri(settings["OpenIddict:Issuer"] ?? "https://localhost:5001/", UriKind.Absolute);
             if (issuer.Scheme != "https" || !string.IsNullOrEmpty(issuer.Query) || !string.IsNullOrEmpty(issuer.Fragment) || !string.IsNullOrEmpty(issuer.UserInfo))
                 throw new InvalidOperationException("OpenIddict:Issuer must be an HTTPS URL without user information, query, or fragment.");
             options.Issuer = issuer;
         });
         return services;
+    }
+
+    private static void ConfigureCredentials(OpenIddictServerBuilder server, IConfiguration configuration, IHostEnvironment environment)
+    {
+        if (environment.IsEnvironment("Testing"))
+        {
+            server.AddEphemeralEncryptionKey().AddEphemeralSigningKey();
+            return;
+        }
+
+        if (environment.IsDevelopment())
+        {
+            var signing = configuration["OpenIddict:SigningCertificatePath"];
+            var encryption = configuration["OpenIddict:EncryptionCertificatePath"];
+            if (string.IsNullOrWhiteSpace(signing) != string.IsNullOrWhiteSpace(encryption))
+                throw new InvalidOperationException("Configure both OpenIddict certificate paths, or leave both empty for development certificates.");
+            if (!string.IsNullOrWhiteSpace(signing) && !string.IsNullOrWhiteSpace(encryption))
+            {
+                server.AddSigningCertificate(X509CertificateLoader.LoadPkcs12FromFile(
+                    Path.GetFullPath(signing, environment.ContentRootPath), configuration["OpenIddict:SigningCertificatePassword"]));
+                server.AddEncryptionCertificate(X509CertificateLoader.LoadPkcs12FromFile(
+                    Path.GetFullPath(encryption, environment.ContentRootPath), configuration["OpenIddict:EncryptionCertificatePassword"]));
+                return;
+            }
+
+            var folder = configuration["Application:CertificateFolder"];
+            if (string.IsNullOrWhiteSpace(folder))
+                folder = Path.GetFullPath("../.dev/certificates", environment.ContentRootPath);
+            server.Services.AddSingleton(_ => new ApplicationCertificates(folder));
+            server.Services.AddOptions<OpenIddictServerOptions>().ValidateOnStart();
+        }
+
+        // Deployed hosts register the same pair when configuring Data Protection.
+        server.Services.AddOptions<OpenIddictServerOptions>().Configure<ApplicationCertificates>((options, certificates) =>
+        {
+            options.SigningCredentials.Add(new SigningCredentials(new X509SecurityKey(certificates.Signing), SecurityAlgorithms.RsaSha256));
+            options.EncryptionCredentials.Add(new EncryptingCredentials(new X509SecurityKey(certificates.Encryption), SecurityAlgorithms.RsaOAEP, SecurityAlgorithms.Aes256CbcHmacSha512));
+        });
     }
 
     private sealed class LogTokenIssuance(ILogger<LogTokenIssuance> logger)

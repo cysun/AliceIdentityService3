@@ -48,7 +48,7 @@ describe('development admin access', () => {
     const { next, fetch } = await request('/admin/users', 200);
     expect(next).toHaveBeenCalledOnce();
     expect(fetch).toHaveBeenCalledWith(
-      'http://127.0.0.1:5442/api/system/info',
+      'http://127.0.0.1:5000/api/system/info',
       expect.objectContaining({
         headers: { cookie: 'test-session', 'X-Forwarded-Proto': 'https' },
         redirect: 'manual',

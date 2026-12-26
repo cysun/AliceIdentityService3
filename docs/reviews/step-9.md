@@ -40,7 +40,7 @@ Use a test database, a confirmed administrator and disposable ordinary accounts.
    dotnet run --project AliceIdentityService
    ```
 
-   Open https://localhost:7443/admin/users. Rider can run the same project after the React build. Alternatively use `npm run dev --prefix AliceIdentityService.Admin`, after stopping any server using the same port.
+   Open https://localhost:5001/admin/users. Rider can run the same project after the React build. Alternatively use `npm run dev --prefix AliceIdentityService.Admin`, after stopping any server using the same port.
 2. Select **Create account**. Cancel first and confirm no account is created. Try an invalid email, blank names, weak/mismatched passwords and an existing email with different letter case. Then create a disposable account with a valid password. It should open its real details, be confirmed, have no claims, and sign in as an ordinary user with no admin access. No email should arrive.
 3. In **Profile → Edit account**, change the three names and save. Confirm trimmed values in details, directory search and the user's own profile. Email stays unchanged. Cancel another edit and verify nothing changes. Use markup-looking text in a test name: it must appear as text.
 4. Open the same account in two tabs and open both edit dialogs. Save one, then save the other. The second must report that the account changed and require **Reload account** before another submission. This also applies to security actions; normal failed-login/password/profile updates can invalidate the displayed version.

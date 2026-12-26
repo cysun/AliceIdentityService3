@@ -35,8 +35,8 @@ The architecture remains one ASP.NET Core backend, server-rendered account pages
    dotnet run --project AliceIdentityService
    ```
 
-   The existing combined `npm run dev --prefix AliceIdentityService.Admin` workflow remains available. Run only one backend workflow on port 7443. Use HTTPS.
-3. While signed out, open `https://localhost:7443/admin/`. Expect the Razor sign-in page. Sign in as the administrator: the browser returns to the SPA, showing the actual screen name/email in the sidebar and actual database counts. No Alex Morgan/Campus Portal fixtures should appear on the overview. Your account opens the live profile page; changing the screen name there and returning to the admin tab should update the sidebar after access is rechecked.
+   The existing combined `npm run dev --prefix AliceIdentityService.Admin` workflow remains available. Run only one backend workflow on port 5001. Use HTTPS.
+3. While signed out, open `https://localhost:5001/admin/`. Expect the Razor sign-in page. Sign in as the administrator: the browser returns to the SPA, showing the actual screen name/email in the sidebar and actual database counts. No Alex Morgan/Campus Portal fixtures should appear on the overview. Your account opens the live profile page; changing the screen name there and returning to the admin tab should update the sidebar after access is rechecked.
 4. Compare overview counts with the configured test database. These read-only queries are useful:
 
    ```sql

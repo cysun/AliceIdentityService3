@@ -8,7 +8,7 @@ namespace AliceIdentityService.Services;
 
 public sealed class EmailSettings
 {
-    public string AppUrl { get; set; } = "https://localhost:7443/";
+    public string AppUrl { get; set; } = "https://localhost:5001/";
     public string SenderName { get; set; } = "Alice Identity Service";
     public string SenderEmail { get; set; } = string.Empty;
 }

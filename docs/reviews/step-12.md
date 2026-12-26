@@ -62,6 +62,6 @@ Adjust connection values. The admin connection creates/drops temporary databases
 
 Verified for this handoff: **123 backend tests passed, none skipped; 70 frontend tests passed**. The focused mail run passed all 10 tests with RabbitMQ enabled. Frontend formatting, lint, type checking and production build passed, as did .NET formatting, Release publish and `git diff --check`.
 
-The published output contains all six email template files and no private appsettings.json, migration source or Mail administration bundle. PostgreSQL checks included a disposable AIS2 restore with PopulateSchema.sql applied; the restore and temporary dump were removed. RabbitMQ test queues were removed. No AliceMailService consumer or SMTP server was needed. Verification server ports 7443 and 9443 have no listeners.
+The published output contains all six email template files and no private appsettings.json, migration source or Mail administration bundle. PostgreSQL checks included a disposable AIS2 restore with PopulateSchema.sql applied; the restore and temporary dump were removed. RabbitMQ test queues were removed. No AliceMailService consumer or SMTP server was needed. Neither verification server was left running.
 
 At that handoff, changes were uncommitted and Step 13 had not started; see the current review linked above.

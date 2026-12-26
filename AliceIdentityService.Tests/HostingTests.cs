@@ -16,8 +16,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using OpenIddict.Abstractions;
+using OpenIddict.Server;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace AliceIdentityService.Tests;
@@ -65,9 +67,9 @@ internal sealed class HostingLog : ILogger<HostingSecurityMiddleware>
     public void Log<TState>(LogLevel level, EventId id, TState state, Exception? error, Func<TState, Exception?, string> format) => Lines.Add(format(state, error) + error);
 }
 
-internal sealed class StagingFactory(Dictionary<string, string?> settings, string environment = "Staging") : PreviewFactory
+internal sealed class StagingFactory(Dictionary<string, string?> settings, string environment = "Staging", string? parentDirectory = null) : PreviewFactory
 {
-    private readonly string contentRoot = Path.Combine(Path.GetTempPath(), "ais3-stage-host-" + Guid.NewGuid().ToString("N"));
+    private readonly string contentRoot = Path.Combine(parentDirectory ?? Path.GetTempPath(), "ais3-stage-host-" + Guid.NewGuid().ToString("N"));
     public HostingLog Log { get; } = new();
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -166,19 +168,71 @@ public sealed class HostingTests
         Assert.Contains("environment", Assert.Throws<InvalidOperationException>(() => factory.Browser()).Message);
     }
 
+    private static (string Signing, string Encryption) HostCredentials(HostingKeys keys, string environment)
+    {
+        using var factory = new StagingFactory(keys.Settings, environment, keys.DirectoryPath);
+        var options = factory.Services.GetRequiredService<IOptionsMonitor<OpenIddictServerOptions>>().CurrentValue;
+        var signing = Assert.IsType<X509SecurityKey>(Assert.Single(options.SigningCredentials).Key);
+        var encryption = Assert.IsType<X509SecurityKey>(Assert.Single(options.EncryptionCredentials).Key);
+        return (signing.Certificate.Thumbprint, encryption.Certificate.Thumbprint);
+    }
+
+    [Theory]
+    [InlineData("Development", false)]
+    [InlineData("Development", true)]
+    [InlineData("Production", true)]
+    public void OpenIddictReusesTheSameCertificateFilesAcrossRestarts(string environment, bool useConfiguredFolder)
+    {
+        using var keys = new HostingKeys();
+        var folder = keys.Settings["Application:CertificateFolder"]!;
+        if (!useConfiguredFolder)
+        {
+            keys.Settings["Application:CertificateFolder"] = "";
+            folder = Path.Combine(keys.DirectoryPath, ".dev", "certificates");
+        }
+
+        var first = HostCredentials(keys, environment);
+        Assert.NotEqual(first.Signing, first.Encryption);
+        var files = Directory.GetFiles(folder).ToDictionary(path => path, File.ReadAllBytes);
+        Assert.Equal(2, files.Count);
+        Assert.Equal(environment == "Production", Directory.Exists(Path.Combine(folder, "keys")));
+        using var signing = X509CertificateLoader.LoadPkcs12FromFile(Path.Combine(folder, "signing-certificate.pfx"), null);
+        using var encryption = X509CertificateLoader.LoadPkcs12FromFile(Path.Combine(folder, "encryption-certificate.pfx"), null);
+        Assert.Equal((signing.Thumbprint, encryption.Thumbprint), first);
+        Assert.Equal(first, HostCredentials(keys, environment));
+        foreach (var (path, original) in files) Assert.Equal(original, File.ReadAllBytes(path));
+    }
+
+    [Fact]
+    public void DevelopmentHonorsExplicitCertificatePairsAndRejectsPartialConfiguration()
+    {
+        using var keys = new HostingKeys();
+        const string password = "test-only";
+        var signing = keys.Certificate("custom-signing", X509KeyUsageFlags.DigitalSignature, password: password);
+        var encryption = keys.Certificate("custom-encryption", X509KeyUsageFlags.KeyEncipherment, password: password);
+        keys.Settings["OpenIddict:SigningCertificatePath"] = signing;
+        keys.Settings["OpenIddict:SigningCertificatePassword"] = password;
+        Assert.Contains("both OpenIddict", Assert.Throws<InvalidOperationException>(() => HostCredentials(keys, "Development")).Message);
+        keys.Settings["OpenIddict:EncryptionCertificatePath"] = encryption;
+        keys.Settings["OpenIddict:EncryptionCertificatePassword"] = password;
+        using var signingCertificate = X509CertificateLoader.LoadPkcs12FromFile(signing, password);
+        using var encryptionCertificate = X509CertificateLoader.LoadPkcs12FromFile(encryption, password);
+        Assert.Equal((signingCertificate.Thumbprint, encryptionCertificate.Thumbprint), HostCredentials(keys, "Development"));
+        Assert.Equal(2, Directory.GetFiles(keys.Settings["Application:CertificateFolder"]!).Length);
+    }
+
     [Fact]
     public async Task ConcurrentFirstStartsCreateOnePersistentPasswordlessPair()
     {
         using var keys = new HostingKeys();
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(keys.Settings).Build();
+        var folder = keys.Settings["Application:CertificateFolder"]!;
         var fingerprints = await Task.WhenAll(Enumerable.Range(0, 3).Select(_ => Task.Run(() =>
         {
-            using var certificates = new DeploymentCertificates(configuration);
+            using var certificates = new ApplicationCertificates(folder);
             return (certificates.Signing.Thumbprint, certificates.Encryption.Thumbprint);
         })));
         Assert.All(fingerprints, pair => Assert.Equal(fingerprints[0], pair));
         Assert.NotEqual(fingerprints[0].Item1, fingerprints[0].Item2);
-        var folder = keys.Settings["Application:CertificateFolder"]!;
         Assert.Equal(2, Directory.GetFiles(folder).Length);
         foreach (var filename in new[] { "signing-certificate.pfx", "encryption-certificate.pfx" })
         {
@@ -200,8 +254,7 @@ public sealed class HostingTests
         var path = keys.Certificate(signingExists ? "signing-certificate" : "encryption-certificate",
             signingExists ? X509KeyUsageFlags.DigitalSignature : X509KeyUsageFlags.KeyEncipherment);
         var original = File.ReadAllBytes(path);
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(keys.Settings).Build();
-        using var certificates = new DeploymentCertificates(configuration);
+        using var certificates = new ApplicationCertificates(keys.Settings["Application:CertificateFolder"]!);
         Assert.Equal(original, File.ReadAllBytes(path));
         Assert.Equal(9999, (signingExists ? certificates.Encryption : certificates.Signing).NotAfter.Year);
     }

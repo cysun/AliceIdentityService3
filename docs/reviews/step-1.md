@@ -6,7 +6,7 @@ Status: approved by the user for commit, including the reviewed account copy and
 
 ## Run
 
-Follow the root README (`npm ci`, trust local HTTPS if needed, `npm run dev`). Open https://localhost:7443. Use fictitious values only. No external services or database are required.
+Follow the root README (`npm ci`, trust local HTTPS if needed, `npm run dev`). Open https://localhost:5001. Use fictitious values only. No external services or database are required.
 
 ## Manual acceptance checklist
 

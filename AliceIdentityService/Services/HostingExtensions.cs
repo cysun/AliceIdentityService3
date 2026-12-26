@@ -31,12 +31,13 @@ public static class HostingExtensions
             }
         });
         services.AddOptions<Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionOptions>().Configure<IConfiguration>((options, configuration) =>
-            options.HttpsPort = environment.IsDeployed() ? PublicOrigin(configuration).Port : configuration.GetValue("HTTPS_PORT", 7443));
+            options.HttpsPort = environment.IsDeployed() ? PublicOrigin(configuration).Port : configuration.GetValue("HTTPS_PORT", 5001));
         services.AddHsts(options => { options.MaxAge = TimeSpan.FromDays(180); options.IncludeSubDomains = false; options.Preload = false; });
         if (!environment.IsDeployed()) return services;
 
         ValidateDeploymentConfiguration(configuration, environment);
-        var keyRingPath = Path.Combine(configuration["Application:CertificateFolder"]!, "keys");
+        var certificateFolder = configuration["Application:CertificateFolder"]!;
+        var keyRingPath = Path.Combine(certificateFolder, "keys");
         DirectoryInfo keyRingDirectory;
         try
         {
@@ -48,7 +49,7 @@ public static class HostingExtensions
         {
             throw new InvalidOperationException("The keys subfolder of Application:CertificateFolder must be readable and writable by the AIS3 service account.");
         }
-        var certificates = new DeploymentCertificates(configuration);
+        var certificates = new ApplicationCertificates(certificateFolder);
         services.AddSingleton(_ => certificates);
         services.AddDataProtection().SetApplicationName("AliceIdentityService3." + environment.EnvironmentName)
             .PersistKeysToFileSystem(keyRingDirectory)
